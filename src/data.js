@@ -5,10 +5,16 @@
 
 export const PARTNER = { name: 'הכריש', role: 'השותף העסקי' };
 
+// ?demo=football: the demo user shared by all the mockups (Meetings_Summary/football-demo/persona.md),
+// a kids football coach. His numbers are the ones step 5 shows for him (business-numbers-mockup ?demo=football).
+export const DEMO = new URLSearchParams(location.search).get('demo') === 'football' ? 'football' : null;
+const FB = DEMO === 'football';
+
 // ?user=m switches the demo user to the male form (the "איך נפנה אליך?" setting).
 function pickGender() {
   const q = new URLSearchParams(location.search).get('user');
   if (q === 'm' || q === 'f') return q;
+  if (FB) return 'm';
   try {
     const v = localStorage.getItem('flowbiz-pw-user');
     if (v === 'm' || v === 'f') return v;
@@ -28,7 +34,16 @@ export function setDemoGender(v) {
 
 // From the user's own steps: name (signup), field (step 2), core product (step 3),
 // monthly goal (step 5). The client is a couple: "הזוג", "הם" (third person).
-export const USER = {
+export const USER = FB ? {
+  name: g('יואב', 'יעל'),
+  full: g('יואב רז', 'יעל רז'),
+  kind: g('מאמן כדורגל לילדים', 'מאמנת כדורגל לילדים'),
+  core: { name: 'השחקן הבא · 12 אימונים אישיים', price: 2700 },
+  goal: 12000,
+  clientOne: 'משפחה אחת',
+  clientsWord: 'לקוחות',
+} : {
+  clientsWord: 'זוגות',
   name: g('אורי', 'שירה'),
   full: g('אורי לוי', 'שירה לוי'),
   kind: g('מטפל זוגי', 'מטפלת זוגית'),
@@ -43,7 +58,8 @@ const FIXED = 2000; // fixed expenses a month
 const CLOSE = 0.2;
 const LEAD_TO_CALL = 0.4;
 const clients = Math.ceil((USER.goal + FIXED) / USER.core.price); // 14,000 / 4,800 → 3 couples
-export const NUMBERS = {
+// The coach: step 5's "כמה למכור" for him, as it is there (2,985 ₪ fixed, 12 new clients, 58 calls, 146 leads).
+export const NUMBERS = FB ? { fixed: 2985, clients: 12, leads: 146, calls: 58 } : {
   fixed: FIXED,
   clients,
   leads: Math.ceil(clients / CLOSE / LEAD_TO_CALL), // 15 calls → 38 leads
@@ -109,6 +125,6 @@ export const DEMO_COUPON = 'FLOW100';
 // Messages after "לא עכשיו" (shown in the developer notes and on the home card).
 export const NUDGES = [
   { when: 'למחרת', text: 'הפרקים הבאים מחכים לך. 5 ימים חינם, בלי חיוב היום.' },
-  { when: 'אחרי 3 ימים', text: 'זוג אחד שסוגר תהליך מכסה יותר משנה של FlowBiz. פרק 3 מחכה לך.' },
+  { when: 'אחרי 3 ימים', text: FB ? 'משפחה אחת שסוגרת את "השחקן הבא" מכסה חצי שנה של FlowBiz. פרק 3 מחכה לך.' : 'זוג אחד שסוגר תהליך מכסה יותר משנה של FlowBiz. פרק 3 מחכה לך.' },
   { when: 'אחרי 7 ימים', text: 'התוכנית העסקית שלך מוכנה כבר שבוע. רוצה להמשיך לפרק 3?' },
 ];

@@ -46,6 +46,7 @@ function App({ view: shellView, onViewChange }) {
     q.set('interval', plan.interval);
     if (EMBED) q.set('embed', '1');
     if (params.get('user')) q.set('user', params.get('user'));
+    if (params.get('demo')) q.set('demo', params.get('demo'));
     history.replaceState(null, '', `${location.pathname}?${q}`);
   }, [screen, plan.interval]);
   useEffect(() => {

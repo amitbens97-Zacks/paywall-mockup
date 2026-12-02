@@ -100,7 +100,7 @@ function Numbers({ plan }) {
   const m = roiMonths(plan);
   const tiers = [
     [NUMBERS.leads, 'פניות'],
-    [NUMBERS.clients, 'זוגות'],
+    [NUMBERS.clients, USER.clientsWord],
     [money(USER.goal), 'יעד'],
   ];
   return html`<${Note} tilt=${-0.6} class="!px-6 !pb-4 !pt-7 flex flex-col md:h-full">
