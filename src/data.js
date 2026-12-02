@@ -58,8 +58,9 @@ const FIXED = 2000; // fixed expenses a month
 const CLOSE = 0.2;
 const LEAD_TO_CALL = 0.4;
 const clients = Math.ceil((USER.goal + FIXED) / USER.core.price); // 14,000 / 4,800 → 3 couples
-// The coach: step 5's "כמה למכור" for him, as it is there (2,985 ₪ fixed, 12 new clients, 58 calls, 146 leads).
-export const NUMBERS = FB ? { fixed: 2985, clients: 12, leads: 146, calls: 58 } : {
+// The coach: step 5's "כמה למכור" for him, as it is there (3,489 ₪ out a month, 12 new clients, 33 calls, 67 leads;
+// his rates there are 50% lead to call, 35% close).
+export const NUMBERS = FB ? { fixed: 3489, clients: 12, leads: 67, calls: 33 } : {
   fixed: FIXED,
   clients,
   leads: Math.ceil(clients / CLOSE / LEAD_TO_CALL), // 15 calls → 38 leads
