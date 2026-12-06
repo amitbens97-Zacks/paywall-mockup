@@ -121,7 +121,7 @@ function App({ view: shellView, onViewChange }) {
   const bottom = {
     paywall: html`<${BottomBar}
       back=${html`<${Button} variant="text" onClick=${() => (notify('אפשר לחזור מתי שרוצים. החודש ב-1 ₪ מחכה', 'clock'), go('home'))}>לא עכשיו<//>`}
-      status=${html`<${Today} amount=${`${FIRST_PRICE} ₪`} />`}
+      status=${html`<${Today} label="" amount=${`${FIRST_PRICE} ₪`} after="לחודש שלם!" />`}
       primary=${html`<${Button} onClick=${startTrial} disabled=${busy} class="fb-btn-pencil">${busy ? 'מעבירים לתשלום...' : `להתחיל ב-${FIRST_PRICE} ₪`}<${Icon} name="arrow-left" size=${20} /><//>`}
     />`,
     checkout: html`<${BottomBar}
