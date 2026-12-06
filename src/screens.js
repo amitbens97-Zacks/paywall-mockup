@@ -3,7 +3,7 @@
 //   checkout - stand-in for the clearing company's hosted page (CHING): save a card, 1 ₪ today
 //   welcome  - the first month started: the chapters are open, the dates of the first month
 //   home     - after "לא עכשיו": chapter 3 waits on the home page
-import { html, useState, Icon, PencilCheck, cx, money } from './lib.js';
+import { html, useState, useEffect, Icon, PencilCheck, PencilLine, cx, money } from './lib.js';
 import { Button, Mark, Note, Panel, SharkAvatar } from './components.js';
 import { FunnelShape, Ring, Seal } from './illus.js';
 import { USER, NUMBERS, PRICE, ACCOUNTANT, ACCOUNTANT_ITEMS, TRIAL, FIRST_PRICE, UNLOCKS, perMonthOf, onceOf, roiMonths, roiText, DEMO_COUPON } from './data.js';
@@ -82,28 +82,68 @@ function Unlocks() {
     ${cur && html`<div key=${cur.n} class="rise mt-2 max-md:hidden"><${Steps} c=${cur} /></div>`}`;
 }
 
-// The summary of step 5 as a drawn funnel: inquiries, couples, the goal (all per month). Under it, what one
-// deal (the user's core product) is worth, in months of the chosen plan.
+// A number that counts up from 0 once `run` turns true (after `delay` ms), easing out.
+function useCountUp(to, run, ms = 700, delay = 0) {
+  const [v, setV] = useState(to);
+  useEffect(() => {
+    if (!run || matchMedia('(prefers-reduced-motion: reduce)').matches) return setV(to);
+    setV(0);
+    // Timers, not requestAnimationFrame: rAF can pause in a background or embedded pane, and the number
+    // must always end on its real value.
+    let timer;
+    let t0;
+    const tick = () => {
+      t0 ??= performance.now();
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      setV(Math.round(to * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) timer = setTimeout(tick, 16);
+    };
+    timer = setTimeout(tick, delay);
+    return () => clearTimeout(timer);
+  }, [to, run]);
+  return v;
+}
+
+// The note of step 5, folded: one big sentence, what one deal of the user's core product is worth in time
+// on FlowBiz (Amit 6.12). "איך זה מחושב" unfolds it: the funnel of step 5 (inquiries, clients, the goal, all
+// per month) drops in tier by tier, the deal's amount counts up inside a pencil ring, and the sum in words.
 function Numbers({ plan }) {
   const m = roiMonths(plan);
+  const [open, setOpen] = useState(false);
+  const deal = useCountUp(USER.core.price, open, 700, 650);
+  const once = onceOf(plan);
   const tiers = [
     [NUMBERS.leads, 'פניות'],
     [NUMBERS.clients, USER.clientsWord],
     [money(USER.goal), 'יעד'],
   ];
   return html`<${Note} tilt=${-0.6} class="!px-6 !pb-4 !pt-7 flex flex-col md:h-full">
-    <p class="flex items-baseline justify-between"><b class="font-display text-[18px] font-extrabold leading-tight">העסק במספרים</b><span class="text-[14px] text-ink-2">בחודש</span></p>
-    <div class="relative mx-auto mt-2 h-[112px] w-full max-w-[280px]">
-      <${FunnelShape} class="absolute inset-0 h-full w-full" />
-      <dl class="relative m-0 flex h-full flex-col justify-between py-[3px]">
-        ${tiers.map(([v, k], i) => html`<div key=${k} class="flex h-8 items-center justify-center gap-1.5"><dt class=${cx('text-[15px]', i < 2 && 'order-2')}>${k}</dt><dd class="m-0 font-display text-[20px] font-extrabold leading-none tabular-nums">${v}</dd></div>`)}
-      </dl>
-    </div>
-    <div class="mt-auto pt-3 text-center">
-      <p class="text-[17px] font-bold leading-tight">עסקה אחת שווה לך</p>
-      <p class="relative mx-auto mt-1 w-fit px-6 py-1.5 font-display text-[36px] font-black leading-none tabular-nums text-money"><${Ring} class="absolute inset-0 h-full w-full" />${money(USER.core.price)}</p>
-      <p class="mt-1.5 text-[16px] font-semibold leading-tight">מכסה ${roiText(m)} של מנוי</p>
-    </div>
+    ${open
+      ? html`<div key="open" class="note-unfold flex flex-1 flex-col">
+          <p class="flex items-baseline justify-between gap-3">
+            <b class="font-display text-[18px] font-extrabold leading-tight">העסק במספרים <span class="text-[14px] font-semibold text-ink-2">בחודש</span></b>
+            <button type="button" onClick=${() => setOpen(false)} class="inline-flex items-center gap-1 text-[13px] font-bold text-brand-600 hover:underline cursor-pointer"><${Icon} name="x" size=${14} />סגירה</button>
+          </p>
+          <div class="relative mx-auto mt-2 h-[104px] w-full max-w-[280px]">
+            <${FunnelShape} animate delay=${180} class="absolute inset-0 h-full w-full" />
+            <dl class="relative m-0 flex h-full flex-col justify-between py-[3px]">
+              ${tiers.map(([v, k], i) => html`<div key=${k} class="tier-in flex h-8 items-center justify-center gap-1.5" style=${{ animationDelay: `${180 + i * 140}ms` }}><dt class=${cx('text-[15px]', i < 2 && 'order-2')}>${k}</dt><dd class="m-0 font-display text-[19px] font-extrabold leading-none tabular-nums">${v}</dd></div>`)}
+            </dl>
+          </div>
+          <div class="mt-auto pt-2 text-center">
+            <p class="flex items-center justify-center gap-2.5"><span class="whitespace-nowrap text-[16px] font-bold">עסקה אחת</span><span class="relative whitespace-nowrap px-5 py-1.5 font-display text-[30px] font-black leading-none tabular-nums text-money"><${Ring} delay=${650} class="absolute inset-0 h-full w-full" />${money(deal)}</span></p>
+            <p class="rise mt-1.5 text-[14px] leading-snug text-ink-2" style=${{ animationDelay: '1.2s' }}>${money(USER.core.price)}${once ? ` פחות ${money(once)} חד פעמי,` : ''} חלקי ${money(perMonthOf(plan))} לחודש = <b class="text-ink">${roiText(m)}</b></p>
+          </div>
+        </div>`
+      : html`<div key="closed" class="rise flex flex-1 flex-col text-center">
+          <p class="text-start font-display text-[16px] font-extrabold text-ink-2">העסק במספרים</p>
+          <div class="my-auto py-3">
+            <p class="font-display text-[23px] font-extrabold leading-tight">עסקה אחת שלך שווה</p>
+            <p class="relative mx-auto mt-2.5 w-fit font-display text-[34px] font-black leading-none text-money">${roiText(m)}<${PencilLine} color="#12805c" class="absolute -bottom-2.5 start-0 h-2 w-full" /></p>
+            <p class="mt-4 font-display text-[23px] font-extrabold leading-tight">במערכת</p>
+          </div>
+          <button type="button" onClick=${() => setOpen(true)} aria-expanded="false" class="mx-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-brand-300 bg-white/80 px-4 py-1.5 text-[14px] font-bold text-brand-700 shadow-sm transition hover:border-brand-500 hover:bg-white"><${Icon} name="calculator" size=${16} />איך זה מחושב</button>
+        </div>`}
   <//>`;
 }
 

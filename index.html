@@ -111,6 +111,12 @@
       :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
       @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      /* "איך זה מחושב": the note unfolds from its top edge, then the funnel tiers drop in one by one. */
+      @keyframes noteUnfold { from { opacity: 0; transform: perspective(800px) rotateX(-80deg); } 60% { opacity: 1; } to { opacity: 1; transform: perspective(800px) rotateX(0); } }
+      .note-unfold { transform-origin: 50% 0; animation: noteUnfold 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+      @keyframes tierIn { from { opacity: 0; transform: translateY(-12px) scaleX(0.86); } to { opacity: 1; transform: none; } }
+      .tier-in { transform-box: fill-box; transform-origin: 50% 0; animation: tierIn 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
+      @media (prefers-reduced-motion: reduce) { .note-unfold, .tier-in { animation: none; } }
       @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
       @keyframes grow { from { transform: scaleY(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
       @keyframes pulseDot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }

@@ -68,11 +68,11 @@ export const NUMBERS = FB ? { fixed: 3489, clients: 12, leads: 67, calls: 33 } :
 };
 
 // The offer (Amit, 6.12.2026): the first month for 1 ₪, then 87 ₪ a month for the system. No yearly plan for now.
-// The accountant add-on keeps its old ratio to the base price (it was 150 ₪ a month and 249 ₪ once on 350 ₪):
-// 87 × 150/350 → 37 ₪ a month, 87 × 249/350 → 62 ₪ once for opening the file. Charged from the second month.
+// The accountant add-on stays at its old price (Amit, 6.12): 150 ₪ a month and 249 ₪ once for opening the file.
+// Charged from the second month.
 export const FIRST_PRICE = 1;
 export const PRICE = { month: { perMonth: 87, charge: 87, label: 'חודשי' } };
-export const ACCOUNTANT = { perMonth: Math.round((87 * 150) / 350), setup: Math.round((87 * 249) / 350) }; // 37, 62
+export const ACCOUNTANT = { perMonth: 150, setup: 249 };
 // What the plan costs a month from the second month, and what is paid once (the accountant's setup).
 export const perMonthOf = (plan) => PRICE.month.perMonth + (plan.accountant ? ACCOUNTANT.perMonth : 0);
 export const onceOf = (plan) => (plan.accountant ? ACCOUNTANT.setup : 0);
