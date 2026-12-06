@@ -85,6 +85,14 @@ export function PencilLine({ color = '#2f5fc4', class: cls = '' }) {
   </svg>`;
 }
 
+// A hand-drawn pencil X over an old price (stretches to its box), drawn stroke by stroke.
+export function PencilX({ color = '#c8443a', delay = 250, class: cls = '' }) {
+  return html`<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true" class=${cls} style=${{ filter: 'url(#pencil-rough)', overflow: 'visible' }}>
+    <path class="pencil-draw" pathLength="1" d="M6 8 C 30 22, 62 40, 95 54" fill="none" stroke=${color} stroke-width="4" stroke-linecap="round" style=${{ animationDelay: `${delay}ms` }} />
+    <path class="pencil-draw" pathLength="1" d="M93 6 C 66 20, 36 38, 5 53" fill="none" stroke=${color} stroke-width="4" stroke-linecap="round" style=${{ animationDelay: `${delay + 320}ms` }} />
+  </svg>`;
+}
+
 // Notebook confetti in the brand colors (paper scraps, punched holes, pencil squiggles).
 // Step finish: one burst and a 1s trickle (confetti-step). Chapter finish adds gold, 2s.
 export function confetti(kind = 'step') {
