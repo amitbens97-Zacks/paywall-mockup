@@ -1,18 +1,16 @@
 // The screens of the paywall mockup:
-//   paywall  - one plan card (price, what opens, accountant) with the "העסק במספרים" note on its left; 5 free days
-//   checkout - stand-in for the clearing company's hosted page (CHING): save a card, 0 ₪ today
-//   welcome  - the trial started: the chapters are open, the dates of the trial
+//   paywall  - one plan card (price, what opens, accountant) with the "העסק במספרים" note on its left; first month 1 ₪
+//   checkout - stand-in for the clearing company's hosted page (CHING): save a card, 1 ₪ today
+//   welcome  - the first month started: the chapters are open, the dates of the first month
 //   home     - after "לא עכשיו": chapter 3 waits on the home page
 import { html, useState, Icon, PencilCheck, cx, money } from './lib.js';
 import { Button, Mark, Note, Panel, SharkAvatar } from './components.js';
 import { FunnelShape, Ring, Seal } from './illus.js';
-import { USER, NUMBERS, PRICE, ACCOUNTANT, ACCOUNTANT_ITEMS, TRIAL, TRIAL_DAYS, UNLOCKS, yearSaving, perMonthOf, onceOf, roiMonths, DEMO_COUPON } from './data.js';
+import { USER, NUMBERS, PRICE, ACCOUNTANT, ACCOUNTANT_ITEMS, TRIAL, FIRST_PRICE, UNLOCKS, perMonthOf, onceOf, roiMonths, roiText, DEMO_COUPON } from './data.js';
 
-// What is charged on the first charge day, by the user's choice.
+// What is charged when the first month ends, by the user's choice.
 export function chargeOf(plan) {
-  const base = PRICE[plan.interval].charge;
-  const acc = plan.accountant ? (plan.interval === 'year' ? ACCOUNTANT.perMonth * 12 : ACCOUNTANT.perMonth) + ACCOUNTANT.setup : 0;
-  return base + acc;
+  return PRICE.month.charge + (plan.accountant ? ACCOUNTANT.perMonth + ACCOUNTANT.setup : 0);
 }
 
 function Heading({ eyebrow, title, sub, children }) {
@@ -29,14 +27,7 @@ function Heading({ eyebrow, title, sub, children }) {
 // Left, same height: the note with the summary of "העסק במספרים" and what one deal is worth.
 // Under both, one quiet line: the code and the legal links. On the phone the plan comes first.
 
-function Billing({ interval, onChange }) {
-  return html`<div role="radiogroup" aria-label="תקופת חיוב" class="inline-flex shrink-0 rounded-xl border border-line bg-canvas p-1">
-    ${[['month', 'חודשי'], ['year', 'שנתי']].map(([id, label]) => html`<button key=${id} type="button" role="radio" aria-checked=${interval === id} onClick=${() => onChange(id)} class=${cx('h-9 rounded-[10px] px-4 text-[15px] font-bold cursor-pointer', interval === id ? 'bg-[#cfe0fb] text-ink shadow-sm' : 'text-muted hover:text-brand-600')}>${label}</button>`)}
-  </div>`;
-}
-
 function PlanCard({ plan, up }) {
-  const year = plan.interval === 'year';
   const [details, setDetails] = useState(false);
   return html`<${Panel} class="!p-0 flex flex-col overflow-hidden md:h-full">
     <div class="px-5 pb-3 pt-4 md:px-6">
@@ -45,10 +36,7 @@ function PlanCard({ plan, up }) {
           <p class="font-display text-[20px] font-extrabold">מנוי FlowBiz</p>
           <p class="mt-1 flex items-baseline gap-2.5"><b class="font-display text-[54px] font-black leading-none tabular-nums">${money(perMonthOf(plan))}</b><span class="text-[18px] font-semibold text-muted">לחודש</span></p>
         </div>
-        <div class="flex flex-col gap-2 max-md:w-full md:items-end">
-          <${Billing} interval=${plan.interval} onChange=${(interval) => up({ interval })} />
-          <span class="text-[14px] text-muted max-md:order-first">${year ? html`${money(perMonthOf(plan) * 12)} בחיוב שנתי · <b class="text-money">חיסכון של ${money(yearSaving)}</b>` : 'חיוב חודשי'}</span>
-        </div>
+        <p class="pb-1 text-[15px] text-muted md:text-end">מהחודש השני<span class="max-md:hidden"><br /></span><span class="md:hidden"> · </span>חיוב חודשי</p>
       </div>
     </div>
     <div class="flex-1 border-t border-line px-5 pb-1.5 pt-2 md:px-6 md:pb-2 md:pt-2"><${Unlocks} /></div>
@@ -114,19 +102,19 @@ function Numbers({ plan }) {
     <div class="mt-auto pt-3 text-center">
       <p class="text-[17px] font-bold leading-tight">עסקה אחת שווה לך</p>
       <p class="relative mx-auto mt-1 w-fit px-6 py-1.5 font-display text-[36px] font-black leading-none tabular-nums text-money"><${Ring} class="absolute inset-0 h-full w-full" />${money(USER.core.price)}</p>
-      <p class="mt-1.5 text-[16px] font-semibold leading-tight">מכסה ${m === 24 ? 'שנתיים' : `${m} חודשים`} של מנוי</p>
+      <p class="mt-1.5 text-[16px] font-semibold leading-tight">מכסה ${roiText(m)} של מנוי</p>
     </div>
   <//>`;
 }
 
 function Timeline({ plan, started }) {
   const pts = [
-    [started ? 'check' : 'lock-open', 'היום', started ? 'הכל פתוח' : 'הכל נפתח', '0 ₪'],
+    [started ? 'check' : 'lock-open', 'היום', started ? 'הכל פתוח' : 'הכל נפתח', `${FIRST_PRICE} ₪`],
     ['bell', TRIAL.remind, 'תזכורת במייל', null],
-    ['credit-card', TRIAL.charge, 'חיוב ראשון', money(chargeOf(plan))],
+    ['credit-card', TRIAL.charge, 'חיוב חודשי', money(chargeOf(plan))],
   ];
-  return html`<div aria-label=${`${TRIAL_DAYS} ימי ניסיון`}>
-    <p class="mb-2 text-[15px] font-bold">${TRIAL_DAYS} ימים חינם</p>
+  return html`<div aria-label="החודש הראשון">
+    <p class="mb-2 text-[15px] font-bold">החודש הראשון</p>
     <ol class="relative grid grid-cols-3 gap-2">
       <span class="absolute inset-x-[16%] top-[17px] h-[2px] bg-brand-200" aria-hidden="true"></span>
       ${pts.map(([icon, when, what, amount], i) => html`<li key=${when} class="relative flex flex-col items-center text-center">
@@ -169,12 +157,12 @@ function Foot({ onCoupon, notify }) {
 export function Paywall({ plan, up, onCoupon, notify }) {
   return html`<div class="mx-auto max-w-5xl px-4 py-5 max-md:pb-20 md:px-7 md:pb-3 md:pt-2.5">
     <${Heading} eyebrow="התוכנית העסקית מוכנה" title=${[`${USER.name}, עכשיו זה הזמן `, 'להביא לקוחות', '']} >
-      <${Seal} n=${TRIAL_DAYS} class="pointer-events-none absolute -end-1 top-1 h-[84px] w-[84px] -rotate-[8deg] md:end-2 md:-top-3 md:h-[100px] md:w-[100px] lg:hidden" />
+      <${Seal} big=${`${FIRST_PRICE} ₪`} small="חודש ראשון" class="pointer-events-none absolute -end-1 top-1 h-[84px] w-[84px] -rotate-[8deg] md:end-2 md:-top-3 md:h-[100px] md:w-[100px] lg:hidden" />
     <//>
     <div class="grid gap-7 md:grid-cols-[minmax(0,1fr)_300px] md:gap-8">
       <section class="relative min-w-0">
         <${PlanCard} plan=${plan} up=${up} />
-        <${Seal} n=${TRIAL_DAYS} class="pointer-events-none absolute -top-[34px] end-[188px] hidden h-[114px] w-[114px] -rotate-[8deg] lg:block" />
+        <${Seal} big=${`${FIRST_PRICE} ₪`} small="חודש ראשון" class="pointer-events-none absolute -top-[34px] end-[188px] hidden h-[114px] w-[114px] -rotate-[8deg] lg:block" />
       </section>
       <section class="min-w-0"><${Numbers} plan=${plan} /></section>
     </div>
@@ -186,17 +174,17 @@ export function Paywall({ plan, up, onCoupon, notify }) {
 
 export function Checkout({ plan }) {
   const rows = [
-    ['המסלול', `FlowBiz ${PRICE[plan.interval].label}${plan.accountant ? ' + רואה חשבון' : ''}`],
-    ['היום', '0 ₪'],
+    ['המסלול', `FlowBiz ${PRICE.month.label}${plan.accountant ? ' + רואה חשבון' : ''}`],
+    ['היום', `${FIRST_PRICE} ₪`],
     [`ב-${TRIAL.charge}`, money(chargeOf(plan))],
   ];
   return html`<div class="mx-auto max-w-lg px-4 py-6 md:py-10">
-    <${Heading} eyebrow="תשלום מאובטח" title=${['היום ', 'לא יורד כסף', '']} sub=${`שומרים כרטיס, ו-${TRIAL_DAYS} הימים מתחילים.`} />
+    <${Heading} eyebrow="תשלום מאובטח" title=${['היום ', `רק ${FIRST_PRICE} ₪`, '']} sub="שומרים כרטיס, והחודש הראשון מתחיל." />
     <${Panel}>
       <dl class="space-y-1.5 text-[15px]">
         ${rows.map(([k, v], i) => html`<div key=${k} class=${cx('flex items-baseline justify-between gap-3', i === 2 && 'border-t border-line pt-1.5 font-bold')}><dt>${k}</dt><dd class=${cx('tabular-nums', i === 1 && 'font-bold text-money')}>${v}</dd></div>`)}
       </dl>
-      <p class="mt-3 flex items-start rounded-xl bg-brand-50 px-3 py-2.5 gap-2.5 text-[15px] leading-snug"><${Icon} name="rotate-ccw" size=${18} class="mt-0.5 shrink-0 text-brand-600" /><span><b>ביטול בקליק, בכל רגע</b>, בהגדרות תחת "המנוי שלי". ביטול לפני ${TRIAL.charge}: לא יורד שקל.</span></p>
+      <p class="mt-3 flex items-start rounded-xl bg-brand-50 px-3 py-2.5 gap-2.5 text-[15px] leading-snug"><${Icon} name="rotate-ccw" size=${18} class="mt-0.5 shrink-0 text-brand-600" /><span><b>ביטול בקליק, בכל רגע</b>, בהגדרות תחת "המנוי שלי". ביטול לפני ${TRIAL.charge}: אין חיוב נוסף.</span></p>
       <div class="mt-3 rounded-xl border-2 border-dashed border-brand-200 bg-brand-50/50 px-4 py-6 text-center text-[14px] text-muted">
         <${Icon} name="shield-check" size=${26} class="mx-auto mb-1.5 text-brand-600" />
         כאן נפתח עמוד התשלום של חברת הסליקה.<br />במוקאפ אין שדות כרטיס.
@@ -222,8 +210,8 @@ export function Welcome({ plan, coupon }) {
   return html`<div class="mx-auto max-w-3xl px-4 py-6 md:px-7 md:py-10">
     <${Heading}
       eyebrow=${coupon ? `קוד ${coupon}` : 'הפרקים פתוחים'}
-      title=${coupon ? ['פרקים 3 עד 6 ', 'פתוחים', ''] : [`${TRIAL_DAYS} הימים שלך `, 'התחילו', '']}
-      sub=${coupon ? 'הקוד פתח את המסלול. אין חיוב.' : `החיוב הראשון ב-${TRIAL.charge}, ותזכורת יום לפני.`}
+      title=${coupon ? ['פרקים 3 עד 6 ', 'פתוחים', ''] : ['החודש הראשון שלך ', 'התחיל', '']}
+      sub=${coupon ? 'הקוד פתח את המסלול. אין חיוב.' : `החיוב הבא ב-${TRIAL.charge}, ותזכורת יום לפני.`}
     />
     <${OpenChapters} />
     ${!coupon && html`<div class="mt-6 max-w-md"><${Timeline} plan=${plan} started /></div>`}
@@ -243,8 +231,8 @@ export function Home({ onOpen, notify }) {
           ${UNLOCKS[0].steps.map((s) => html`<li key=${s.name} class="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[15px] ring-1 ring-line"><${Icon} name="lock-keyhole" size=${15} class="shrink-0 text-muted" /><span class="min-w-0"><b>${s.gets}</b> <span class="text-[13px] text-muted">· ${s.name}</span></span></li>`)}
         </ul>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <${Button} onClick=${onOpen}>להתחיל ${TRIAL_DAYS} ימים חינם<${Icon} name="arrow-left" size=${18} /><//>
-          <span class="text-[14px] text-muted">היום 0 ₪ · ביטול בקליק</span>
+          <${Button} onClick=${onOpen}>להתחיל ב-${FIRST_PRICE} ₪<${Icon} name="arrow-left" size=${18} /><//>
+          <span class="text-[14px] text-muted">חודש ראשון, ואז ${PRICE.month.perMonth} ₪ לחודש · ביטול בקליק</span>
         </div>
       <//>
       <div class="space-y-2">

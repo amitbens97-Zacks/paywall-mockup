@@ -1,9 +1,9 @@
 // "הסבר מהכריש": the round "?" in the top bar, next to "לדף הבית", on every screen
 // (same button as the practice room and steps 5 and 8). It opens the shark's note:
 // what we do here, what you see, why it matters, then "לשאול את הכריש" with ready
-// questions. Every answer rests on the prices and the trial in data.js, nothing else.
+// questions. Every answer rests on the prices and the first month in data.js, nothing else.
 import { html, useState, useRef, useEffect, Icon, cx } from './lib.js';
-import { g, USER, NUMBERS, PRICE, TRIAL, TRIAL_DAYS, ACCOUNTANT, yearSaving } from './data.js';
+import { g, USER, NUMBERS, PRICE, TRIAL, FIRST_PRICE, ACCOUNTANT } from './data.js';
 
 const nf = (n) => n.toLocaleString('he-IL');
 
@@ -11,14 +11,13 @@ export const EXPLAIN = {
   paywall: {
     title: 'הפרקים הבאים',
     what: 'כאן פותחים את פרקים 3 עד 6.',
-    see: `המספרים שלך, המסלול והמחיר, ומה נפתח בכל פרק. ${TRIAL_DAYS} ימים חינם.`,
+    see: `המספרים שלך, המחיר, ומה נפתח בכל פרק. חודש ראשון ב-${FIRST_PRICE} ₪.`,
     why: 'הפרקים הבאים נועדו להביא את הפניות והלקוחות מהתוכנית שלך.',
     qa: [
       ['מאיפה המספרים שלי?', `מהשלב "העסק במספרים", לפני מס. כדי שיישארו לך ${nf(USER.goal)} ₪ בחודש אחרי ${nf(NUMBERS.fixed)} ₪ הוצאות קבועות, צריך ${NUMBERS.clients} ${USER.clientsWord}. זה ${NUMBERS.calls} שיחות מכירה, ו-${NUMBERS.leads} פניות.`],
       ['איך חושב שווי של עסקה אחת?', `המחיר של ${USER.core.name.split(' · ')[0]} אצלך, ${nf(USER.core.price)} ₪ לפני מס, חלקי המחיר של המנוי לחודש. עם רואה חשבון מורידים קודם את ${ACCOUNTANT.setup} ₪ החד-פעמיים.`],
-      [`מה קורה אחרי ${TRIAL_DAYS} הימים?`, `ב-${TRIAL.remind} תקבל${g('', 'י')} תזכורת. ב-${TRIAL.charge} מתחיל החיוב לפי המסלול שבחרת. עד אז לא משלמים כלום.`],
-      ['איך מבטלים?', 'בקליק, מההגדרות, בכל רגע. ביטול לפני סוף הניסיון: לא משלמים כלום.'],
-      ['מה ההבדל בין חודשי לשנתי?', `חודשי: ${PRICE.month.perMonth} ₪ כל חודש. שנתי: ${PRICE.year.perMonth} ₪ לחודש, ${nf(PRICE.year.charge)} ₪ בחיוב אחד. חיסכון של ${nf(yearSaving)} ₪ בשנה.`],
+      ['מה קורה אחרי החודש הראשון?', `ב-${TRIAL.remind} תקבל${g('', 'י')} תזכורת. ב-${TRIAL.charge} מתחיל חיוב של ${PRICE.month.perMonth} ₪ לחודש. עד אז משלמים רק ${FIRST_PRICE} ₪.`],
+      ['איך מבטלים?', 'בקליק, מההגדרות, בכל רגע. ביטול לפני סוף החודש הראשון: אין חיוב נוסף.'],
       ['צריך רואה חשבון?', `לא חייבים. מי שרוצה ליווי: עוד ${ACCOUNTANT.perMonth} ₪ לחודש, ו-${ACCOUNTANT.setup} ₪ חד פעמי לפתיחת התיק ברשויות.`],
       ['ומה אם לא אמשיך?', 'מה שבנית נשאר שלך: התוכנית העסקית ועמוד הכספים נשארים פתוחים.'],
     ],
@@ -26,14 +25,14 @@ export const EXPLAIN = {
   checkout: {
     title: 'תשלום מאובטח',
     what: 'כאן שומרים אמצעי תשלום.',
-    see: `היום לא יורד כסף. החיוב הראשון ב-${TRIAL.charge}.`,
+    see: `היום רק ${FIRST_PRICE} ₪. החיוב הבא ב-${TRIAL.charge}.`,
     why: 'הכרטיס נשמר אצל חברת הסליקה, לא אצלנו.',
-    qa: [['למה צריך כרטיס אם זה חינם?', 'כדי שאחרי הניסיון הכל ימשיך בלי עצירה. תזכורת תגיע יום לפני החיוב.']],
+    qa: [['למה צריך כרטיס בשביל 1 ₪?', 'כדי שאחרי החודש הראשון הכל ימשיך בלי עצירה. תזכורת תגיע יום לפני החיוב.']],
   },
   welcome: {
     title: 'הפרקים פתוחים',
     what: 'פרקים 3 עד 6 פתוחים.',
-    see: 'ארבעת הפרקים, והתאריכים של הניסיון.',
+    see: 'ארבעת הפרקים, והתאריכים של החודש הראשון.',
     why: 'ממשיכים מאיפה שעצרת, בפרק 3.',
     qa: [['איפה רואים את המנוי?', 'בהגדרות, תחת "המנוי שלי": המסלול, תאריך החיוב וביטול.']],
   },
@@ -41,7 +40,7 @@ export const EXPLAIN = {
     title: 'דף הבית',
     what: 'כאן רואים מה מחכה לך.',
     see: 'פרק 3 נעול. התוכנית העסקית ועמוד הכספים פתוחים.',
-    why: `אפשר לחזור מתי ${g('שתרצה', 'שתרצי')}. ${TRIAL_DAYS} הימים החינמיים מחכים.`,
+    why: `אפשר לחזור מתי ${g('שתרצה', 'שתרצי')}. החודש הראשון ב-${FIRST_PRICE} ₪ מחכה.`,
     qa: [['מה עוד פתוח לי?', 'שלבים 1 עד 5, התוכנית העסקית ועמוד הכספים.']],
   },
 };

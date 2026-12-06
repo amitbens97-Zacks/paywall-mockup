@@ -67,22 +67,23 @@ export const NUMBERS = FB ? { fixed: 3489, clients: 12, leads: 67, calls: 33 } :
   calls: Math.ceil(clients / CLOSE),
 };
 
-// Prices (Amit, 23.11.2026): monthly 350 ₪, yearly shown as 200 ₪ a month (2,400 ₪ a year).
-// 5 free days for every new subscriber (Amit, 23.11: 7 → 5). The accountant add-on keeps today's gap
-// (500 - 350 = 150 ₪ a month) and today's one-time 249 ₪ for opening the files.
-export const TRIAL_DAYS = 5;
-export const PRICE = {
-  month: { perMonth: 350, charge: 350, label: 'חודשי' },
-  year: { perMonth: 200, charge: 2400, label: 'שנתי' },
-};
-export const ACCOUNTANT = { perMonth: 150, setup: 249 };
-export const yearSaving = PRICE.month.perMonth * 12 - PRICE.year.charge; // 4,200 - 2,400 = 1,800
-// What the chosen plan costs a month, and what is paid once (the accountant's setup).
-export const perMonthOf = (plan) => PRICE[plan.interval].perMonth + (plan.accountant ? ACCOUNTANT.perMonth : 0);
+// The offer (Amit, 6.12.2026): the first month for 1 ₪, then 87 ₪ a month for the system. No yearly plan for now.
+// The accountant add-on keeps its old ratio to the base price (it was 150 ₪ a month and 249 ₪ once on 350 ₪):
+// 87 × 150/350 → 37 ₪ a month, 87 × 249/350 → 62 ₪ once for opening the file. Charged from the second month.
+export const FIRST_PRICE = 1;
+export const PRICE = { month: { perMonth: 87, charge: 87, label: 'חודשי' } };
+export const ACCOUNTANT = { perMonth: Math.round((87 * 150) / 350), setup: Math.round((87 * 249) / 350) }; // 37, 62
+// What the plan costs a month from the second month, and what is paid once (the accountant's setup).
+export const perMonthOf = (plan) => PRICE.month.perMonth + (plan.accountant ? ACCOUNTANT.perMonth : 0);
 export const onceOf = (plan) => (plan.accountant ? ACCOUNTANT.setup : 0);
-// How many months of the chosen plan one sale of the core product covers.
-export const roiMonths = (plan) => Math.floor((USER.core.price - onceOf(plan)) / perMonthOf(plan)); // 13 monthly, 24 yearly
-export const yearSavingPct = Math.round((yearSaving / (PRICE.month.perMonth * 12)) * 100); // 43
+// How many months of the plan one sale of the core product covers, and the same as words (years from 24 months).
+export const roiMonths = (plan) => Math.floor((USER.core.price - onceOf(plan)) / perMonthOf(plan)); // 55 (couples), 31 (football)
+export function roiText(m) {
+  if (m < 24) return `${m} חודשים`;
+  const y = Math.floor(m / 12);
+  const years = y === 2 ? 'שנתיים' : `${y} שנים`;
+  return m % 12 ? `יותר ${y === 2 ? 'מ' : 'מ-'}${years}` : years;
+}
 
 // What opens. Chapters 3-6 of the 15-step journey (journey v14, 03.11.2026).
 // gets: what the user walks away with, per chapter and per step (Amit 23.11: short and sharp).
@@ -110,14 +111,15 @@ export const UNLOCK_STEPS = UNLOCKS.reduce((n, c) => n + c.steps.length, 0); // 
 
 export const ACCOUNTANT_ITEMS = ['רואה חשבון שמלווה את העסק', 'ישות משפטית ומחשבון מס', 'פתיחת תיק או מעבר מול רואה החשבון'];
 
-// "Today" in the mockup, so the trial dates are fixed and readable.
+// "Today" in the mockup, so the dates of the first month are fixed and readable.
 export const TODAY = new Date('2026-11-23T10:00:00');
 const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
+const nextMonth = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, TODAY.getDate(), 10);
 const short = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 export const TRIAL = {
   start: short(TODAY),
-  remind: short(addDays(TODAY, TRIAL_DAYS - 1)), // a day before the charge
-  charge: short(addDays(TODAY, TRIAL_DAYS)),
+  remind: short(addDays(nextMonth, -1)), // a day before the first full charge
+  charge: short(nextMonth),
 };
 
 // A demo coupon for the mockup: FLOW100 = free (today: a 100% coupon passes the paywall).
@@ -125,7 +127,7 @@ export const DEMO_COUPON = 'FLOW100';
 
 // Messages after "לא עכשיו" (shown in the developer notes and on the home card).
 export const NUDGES = [
-  { when: 'למחרת', text: 'הפרקים הבאים מחכים לך. 5 ימים חינם, בלי חיוב היום.' },
-  { when: 'אחרי 3 ימים', text: FB ? 'משפחה אחת שסוגרת את "השחקן הבא" מכסה חצי שנה של FlowBiz. פרק 3 מחכה לך.' : 'זוג אחד שסוגר תהליך מכסה יותר משנה של FlowBiz. פרק 3 מחכה לך.' },
+  { when: 'למחרת', text: 'הפרקים הבאים מחכים לך. חודש ראשון ב-1 ₪.' },
+  { when: 'אחרי 3 ימים', text: `${FB ? 'משפחה אחת שסוגרת את "השחקן הבא"' : 'זוג אחד שסוגר תהליך'} מכסה ${roiText(roiMonths({ accountant: false }))} של FlowBiz. פרק 3 מחכה לך.` },
   { when: 'אחרי 7 ימים', text: 'התוכנית העסקית שלך מוכנה כבר שבוע. רוצה להמשיך לפרק 3?' },
 ];

@@ -1,12 +1,12 @@
 // Paywall mockup: the screen that opens chapters 3-6 after the free part (steps 1-5).
-// Flow: the paywall (one plan, monthly by default, yearly = 200 ₪ a month, 5 free days,
-// accountant as an add-on) → the clearing company's page (a stand-in) → the trial started.
+// Flow: the paywall (one monthly plan: the first month 1 ₪, then 87 ₪ a month; accountant as
+// an add-on) → the clearing company's page (a stand-in) → the first month started.
 // "לא עכשיו" → home, where chapter 3 waits.
-// Link params: ?screen=paywall|checkout|welcome|home, ?interval=year|month, ?user=m|f, ?embed = phone layout.
+// Link params: ?screen=paywall|checkout|welcome|home, ?user=m|f, ?embed = phone layout.
 // Shift+D opens the developer notes and the screen list. "?" in the top bar = the shark's explanation.
 import { html, render, useState, useEffect, useRef, Icon, cx, confetti } from './lib.js';
 import { Logo, TopBar, BottomBar, Status, PrimaryButton, Button, Today, Toast, PartnerBubble } from './components.js';
-import { TRIAL_DAYS } from './data.js';
+import { FIRST_PRICE } from './data.js';
 import { EXPLAIN, ExplainButton, SharkTalk } from './explain.js';
 import { Paywall, Checkout, Welcome, Home } from './screens.js';
 import { DevPanel } from './devnotes.js';
@@ -18,15 +18,15 @@ const OPEN = { name: 'פתיחת הפרקים הבאים', chapterNo: 3, chapter
 
 const SHARK = {
   paywall: 'התוכנית מוכנה. מכאן אני ממשיך איתך למותג וללקוחות.',
-  checkout: 'היום לא יורד כסף. תזכורת תגיע יום לפני החיוב.',
+  checkout: `היום רק ${FIRST_PRICE} ₪. תזכורת תגיע יום לפני החיוב הבא.`,
   welcome: 'הכל פתוח. ממשיכים מאיפה שעצרת, בפרק 3.',
-  home: `פרק 3 מחכה לך. ${TRIAL_DAYS} ימים חינם, בלי חיוב היום.`,
+  home: `פרק 3 מחכה לך. חודש ראשון ב-${FIRST_PRICE} ₪.`,
 };
 
 function App({ view: shellView, onViewChange }) {
   const handoff = useRef(takeHandoff()).current;
   const [screen, setScreen] = useState(() => handoff?.screen || (SCREENS.includes(params.get('screen')) ? params.get('screen') : 'paywall'));
-  const [plan, setPlan] = useState(() => handoff?.plan || { interval: params.get('interval') === 'year' ? 'year' : 'month', accountant: false });
+  const [plan, setPlan] = useState(() => handoff?.plan || { interval: 'month', accountant: false });
   const [coupon, setCoupon] = useState(handoff?.coupon || null);
   const [toast, setToast] = useState(null);
   const [dev, setDev] = useState(false);
@@ -43,12 +43,11 @@ function App({ view: shellView, onViewChange }) {
   useEffect(() => {
     const q = new URLSearchParams();
     q.set('screen', screen);
-    q.set('interval', plan.interval);
     if (EMBED) q.set('embed', '1');
     if (params.get('user')) q.set('user', params.get('user'));
     if (params.get('demo')) q.set('demo', params.get('demo'));
     history.replaceState(null, '', `${location.pathname}?${q}`);
-  }, [screen, plan.interval]);
+  }, [screen]);
   useEffect(() => {
     setUnread(true);
     document.querySelector('main')?.scrollTo(0, 0);
@@ -78,7 +77,7 @@ function App({ view: shellView, onViewChange }) {
     setDev(false);
     setScreen(s);
   };
-  // "להתחיל 5 ימים חינם": one click to the clearing page (a short wait, as the redirect).
+  // "להתחיל ב-1 ₪": one click to the clearing page (a short wait, as the redirect).
   const startTrial = () => {
     setBusy(true);
     setTimeout(() => (setBusy(false), go('checkout')), 700);
@@ -121,9 +120,9 @@ function App({ view: shellView, onViewChange }) {
 
   const bottom = {
     paywall: html`<${BottomBar}
-      back=${html`<${Button} variant="text" onClick=${() => (notify('אפשר לחזור מתי שרוצים. הניסיון מחכה', 'clock'), go('home'))}>לא עכשיו<//>`}
-      status=${html`<${Today} amount="0 ₪" />`}
-      primary=${html`<${Button} onClick=${startTrial} disabled=${busy} class="fb-btn-pencil">${busy ? 'מעבירים לתשלום...' : `להתחיל ${TRIAL_DAYS} ימים חינם`}<${Icon} name="arrow-left" size=${20} /><//>`}
+      back=${html`<${Button} variant="text" onClick=${() => (notify('אפשר לחזור מתי שרוצים. החודש ב-1 ₪ מחכה', 'clock'), go('home'))}>לא עכשיו<//>`}
+      status=${html`<${Today} amount=${`${FIRST_PRICE} ₪`} />`}
+      primary=${html`<${Button} onClick=${startTrial} disabled=${busy} class="fb-btn-pencil">${busy ? 'מעבירים לתשלום...' : `להתחיל ב-${FIRST_PRICE} ₪`}<${Icon} name="arrow-left" size=${20} /><//>`}
     />`,
     checkout: html`<${BottomBar}
       back=${html`<${Button} variant="secondary" onClick=${() => go('paywall')}>חזרה<//>`}
