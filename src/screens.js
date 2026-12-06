@@ -3,9 +3,9 @@
 //   checkout - stand-in for the clearing company's hosted page (CHING): save a card, 1 ₪ today
 //   welcome  - the first month started: the chapters are open, the dates of the first month
 //   home     - after "לא עכשיו": chapter 3 waits on the home page
-import { html, useState, useEffect, Icon, PencilCheck, PencilLine, PencilX, cx, money } from './lib.js';
+import { html, useState, useEffect, Icon, PencilCheck, PencilLine, cx, money } from './lib.js';
 import { Button, Mark, Note, Panel, SharkAvatar } from './components.js';
-import { FunnelShape, Ring } from './illus.js';
+import { FunnelShape, Ring, Seal } from './illus.js';
 import { USER, NUMBERS, PRICE, ACCOUNTANT, ACCOUNTANT_ITEMS, TRIAL, FIRST_PRICE, UNLOCKS, perMonthOf, onceOf, roiMonths, roiText, DEMO_COUPON } from './data.js';
 
 // What is charged when the first month ends, by the user's choice.
@@ -34,12 +34,9 @@ function PlanCard({ plan, up }) {
       <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
           <p class="font-display text-[20px] font-extrabold">מנוי FlowBiz</p>
-          <p class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <s class="relative px-1 font-display text-[30px] font-extrabold leading-none text-muted no-underline tabular-nums">${money(perMonthOf(plan))}<${PencilX} class="pointer-events-none absolute -start-1 -top-1 h-[calc(100%+8px)] w-[calc(100%+8px)]" /></s>
-            <b class="font-display text-[54px] font-black leading-none tabular-nums">${FIRST_PRICE} ₪</b><span class="text-[18px] font-semibold text-ink-2">לחודש הראשון</span>
-          </p>
+          <p class="mt-1 flex items-baseline gap-2.5"><b class="font-display text-[54px] font-black leading-none tabular-nums">${money(perMonthOf(plan))}</b><span class="text-[18px] font-semibold text-muted">לחודש</span></p>
         </div>
-        <p class="pb-1 text-[15px] text-muted md:text-end">מהחודש השני<span class="max-md:hidden"><br /></span><span class="md:hidden"> · </span><b class="whitespace-nowrap text-[17px] text-ink tabular-nums">${money(perMonthOf(plan))} לחודש</b></p>
+        <p class="pb-1 text-[15px] text-muted md:text-end">מהחודש השני<span class="max-md:hidden"><br /></span><span class="md:hidden"> · </span>חיוב חודשי</p>
       </div>
     </div>
     <div class="flex-1 border-t border-line px-5 pb-1.5 pt-2 md:px-6 md:pb-2 md:pt-2"><${Unlocks} /></div>
@@ -199,10 +196,13 @@ function Foot({ onCoupon, notify }) {
 
 export function Paywall({ plan, up, onCoupon, notify }) {
   return html`<div class="mx-auto max-w-5xl px-4 py-5 max-md:pb-20 md:px-7 md:pb-3 md:pt-2.5">
-    <${Heading} eyebrow="התוכנית העסקית מוכנה" title=${[`${USER.name}, עכשיו זה הזמן `, 'להביא לקוחות', '']} />
+    <${Heading} eyebrow="התוכנית העסקית מוכנה" title=${[`${USER.name}, עכשיו זה הזמן `, 'להביא לקוחות', '']} >
+      <${Seal} big=${`${FIRST_PRICE} ₪`} small="חודש ראשון" class="pointer-events-none absolute -end-1 top-1 h-[84px] w-[84px] -rotate-[8deg] md:end-2 md:-top-3 md:h-[100px] md:w-[100px] lg:hidden" />
+    <//>
     <div class="grid gap-7 md:grid-cols-[minmax(0,1fr)_300px] md:gap-8">
       <section class="relative min-w-0">
         <${PlanCard} plan=${plan} up=${up} />
+        <${Seal} big=${`${FIRST_PRICE} ₪`} small="חודש ראשון" class="pointer-events-none absolute -top-[34px] end-[188px] hidden h-[114px] w-[114px] -rotate-[8deg] lg:block" />
       </section>
       <section class="min-w-0"><${Numbers} plan=${plan} /></section>
     </div>
